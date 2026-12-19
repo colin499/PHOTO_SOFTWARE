@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen Photo Editor — core: namespace, helpers, document model, history */
+/* Sol — core: namespace, helpers, document model, history */
 (() => {
 const L = window.L = {
   docs: [], doc: null, toolId: 'move', fg: '#000000', bg: '#ffffff', modal: 0,

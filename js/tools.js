@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — tool plumbing, selections, painting & retouching tools */
+/* Sol — tool plumbing, selections, painting & retouching tools */
 (() => {
 const L = window.L, G = L.GL;
 const T = L.tools = {}; L.O = {};

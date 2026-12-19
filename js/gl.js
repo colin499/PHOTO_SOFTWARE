@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — WebGL2 image-processing engine. Runs fragment-shader passes over a canvas and returns a canvas. */
+/* Sol — WebGL2 image-processing engine. Runs fragment-shader passes over a canvas and returns a canvas. */
 (() => {
 const L = window.L, G = L.GL = { SH: {}, F: {}, ok: false };
 let gl, c, MAXC = 4096, progs = {}, srcTex = null, lutTex = [], floatOK = false;

@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — adjustment + filter library (shaders, parameter specs, LUT builders) */
+/* Sol — adjustment + filter library (shaders, parameter specs, LUT builders) */
 (() => {
 const L = window.L, G = L.GL, SH = G.SH;
 

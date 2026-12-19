@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — UI widgets: sliders, parameter forms, curves/levels, dialogs, menus, panels, option bar */
+/* Sol — UI widgets: sliders, parameter forms, curves/levels, dialogs, menus, panels, option bar */
 (() => {
 const L = window.L, el = L.el, FX = L.FX;
 const fmt = (v, step) => { const dp = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3; return (+v).toFixed(dp); };
@@ -24,12 +24,12 @@ L.rangeRow = (u, get, set) => {
 };
 
 /* ---------- curves widget ---------- */
-const drawHist = (c, H, w, h, ch) => { if (!H) return; const a = ch === 'rgb' ? H.l : H[ch]; let mx = 1; for (let i = 1; i < 255; i++) mx = Math.max(mx, a[i]); c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(0, h); for (let i = 0; i < 256; i++) c.lineTo(i / 255 * w, h - Math.min(1, a[i] / mx) * h); c.lineTo(w, h); c.fill(); };
+const drawHist = (c, H, w, h, ch) => { if (!H) return; const a = ch === 'rgb' ? H.l : H[ch]; let mx = 1; for (let i = 1; i < 255; i++) mx = Math.max(mx, a[i]); c.fillStyle = 'rgba(17,17,17,.2)'; c.beginPath(); c.moveTo(0, h); for (let i = 0; i < 256; i++) c.lineTo(i / 255 * w, h - Math.min(1, a[i] / mx) * h); c.lineTo(w, h); c.fill(); };
 L.curvesWidget = (p, change, ctx = {}) => {
   let ch = 'rgb', drag = -1; const S = 240, cv = el('canvas', { width: S * 2, height: S * 2, class: 'curve', style: `width:${S}px;height:${S}px` }), c = cv.getContext('2d');
-  const COL = { rgb: '#fff', r: '#ff5a5a', g: '#5fdc6a', b: '#6aa2ff' };
-  const draw = () => { c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#1e1e20'; c.fillRect(0, 0, S, S); drawHist(c, ctx.hist, S, S, ch);
-    c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 4; i++) { c.moveTo(i * S / 4, 0); c.lineTo(i * S / 4, S); c.moveTo(0, i * S / 4); c.lineTo(S, i * S / 4); } c.moveTo(0, S); c.lineTo(S, 0); c.stroke();
+  const COL = { rgb: '#111', r: '#c8201c', g: '#1c8a2c', b: '#2050d0' };
+  const draw = () => { c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#fbe6e0'; c.fillRect(0, 0, S, S); drawHist(c, ctx.hist, S, S, ch);
+    c.strokeStyle = 'rgba(17,17,17,.18)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 4; i++) { c.moveTo(i * S / 4, 0); c.lineTo(i * S / 4, S); c.moveTo(0, i * S / 4); c.lineTo(S, i * S / 4); } c.moveTo(0, S); c.lineTo(S, 0); c.stroke();
     for (const k of ['r', 'g', 'b', 'rgb']) { if (k !== ch && p[k].length === 2 && p[k][0][0] === 0 && p[k][0][1] === 0 && p[k][1][0] === 255 && p[k][1][1] === 255) continue; const lut = L.curveLut(p[k]); c.strokeStyle = COL[k]; c.globalAlpha = k === ch ? 1 : 0.4; c.lineWidth = k === ch ? 1.6 : 1; c.beginPath(); for (let i = 0; i < 256; i++) { const x = i / 255 * S, y = S - lut[i] / 255 * S; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
     c.globalAlpha = 1; c.fillStyle = COL[ch]; for (const [x, y] of p[ch]) { c.beginPath(); c.arc(x / 255 * S, S - y / 255 * S, 4, 0, 6.2832); c.fill(); } };
   const pos = e => { const r = cv.getBoundingClientRect(); return [L.clamp((e.clientX - r.left) / S * 255, 0, 255), L.clamp(255 - (e.clientY - r.top) / S * 255, 0, 255)]; };
@@ -47,7 +47,7 @@ L.curvesWidget = (p, change, ctx = {}) => {
 };
 L.levelsWidget = (p, change, ctx = {}) => {
   let ch = 'rgb'; const W = 240, Hh = 80, cv = el('canvas', { width: W * 2, height: Hh * 2, class: 'curve', style: `width:${W}px;height:${Hh}px` }), c = cv.getContext('2d'), rows = el('div');
-  const draw = () => { c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#1e1e20'; c.fillRect(0, 0, W, Hh); drawHist(c, ctx.hist, W, Hh, ch); const a = p[ch]; c.fillStyle = '#fff'; for (const [v, col] of [[a[0], '#000'], [a[2], '#fff']]) { c.fillStyle = col; c.strokeStyle = '#888'; c.beginPath(); c.moveTo(v / 255 * W, Hh - 10); c.lineTo(v / 255 * W - 5, Hh); c.lineTo(v / 255 * W + 5, Hh); c.closePath(); c.fill(); c.stroke(); } };
+  const draw = () => { c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#fbe6e0'; c.fillRect(0, 0, W, Hh); drawHist(c, ctx.hist, W, Hh, ch); const a = p[ch]; c.fillStyle = '#fff'; for (const [v, col] of [[a[0], '#000'], [a[2], '#fff']]) { c.fillStyle = col; c.strokeStyle = '#888'; c.beginPath(); c.moveTo(v / 255 * W, Hh - 10); c.lineTo(v / 255 * W - 5, Hh); c.lineTo(v / 255 * W + 5, Hh); c.closePath(); c.fill(); c.stroke(); } };
   const build = () => { rows.textContent = ''; const mk = (label, i, min, max, step, def) => L.rangeRow({ label, min, max, step, def }, () => p[ch][i], (v, fin) => { const a = p[ch] = p[ch].slice(); a[i] = v; if (i === 0 && a[2] <= v) a[2] = v + 1; if (i === 2 && a[0] >= v) a[0] = v - 1; draw(); change('levels', fin); });
     rows.append(mk('Black point (shadows)', 0, 0, 253, 1, 0), mk('Midtones (gamma)', 1, 0.1, 5, 0.01, 1), mk('White point (highlights)', 2, 2, 255, 1, 255), el('div', { class: 'phead' }, 'Output'), mk('Output black', 3, 0, 255, 1, 0), mk('Output white', 4, 0, 255, 1, 255)); };
   const sel = el('select', { onchange: () => { ch = sel.value; build(); draw(); } }, [['rgb', 'RGB (all)'], ['r', 'Red'], ['g', 'Green'], ['b', 'Blue']].map(([v, t]) => el('option', { value: v }, t)));
@@ -258,7 +258,7 @@ L.buildPanels = () => {
   /* tabs + status */
   const tabs = L.$('#tabs');
   L.on('docs', () => { tabs.textContent = ''; for (const d of L.docs) tabs.append(el('div', { class: 'tab' + (d === L.doc ? ' on' : ''), onclick: () => { if (d !== L.doc) L.setDoc(d); } }, el('span', null, d.name + (d.saved ? '' : ' •')), el('button', { title: 'Close', onclick: e => { e.stopPropagation(); L.act.close(d); } }, '×')));
-    L.$('#welcome').hidden = !!L.doc; document.title = (L.doc ? L.doc.name + ' — ' : '') + 'Lumen Photo Editor'; stat(); });
+    L.$('#welcome').hidden = !!L.doc; document.title = (L.doc ? L.doc.name + ' — ' : '') + 'Sol'; stat(); });
   const stat = () => { const d = L.doc; L.$('#st-zoom').textContent = d ? Math.round(d.zoom * 100) + '%' : ''; L.$('#st-size').textContent = d ? `${d.w} × ${d.h} px` : ''; };
   L.on('view', stat);
 };

@@ -1,0 +1,16 @@
+{
+  "name": "sol",
+  "productName": "Sol",
+  "version": "1.0.0",
+  "description": "Sol — a photo editor with a camera RAW developer",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "node build/build.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.1"
+  }
+}

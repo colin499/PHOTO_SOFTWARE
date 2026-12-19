@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local server for Lumen Photo Editor. Serves this folder on 127.0.0.1 only."""
+"""Local server for Sol. Serves this folder on 127.0.0.1 only."""
 import http.server, os, socket, subprocess, sys, threading, webbrowser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -30,7 +30,7 @@ def main():
     else:
         sys.exit('No free port found')
     url = f'http://127.0.0.1:{p}/'
-    print(f'Lumen Photo Editor is running at {url}\nKeep this window open while you edit. Press Ctrl+C to quit.')
+    print(f'Sol is running at {url}\nKeep this window open while you edit. Press Ctrl+C to quit.')
     if not no_open:
         def launch():
             chrome = '/Applications/Google Chrome.app'

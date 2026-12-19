@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — Develop module ("camera raw"): non-destructive tone/colour/detail processing on 16-bit linear data, GPU accelerated */
+/* Sol — Develop module ("camera raw"): non-destructive tone/colour/detail processing on 16-bit linear data, GPU accelerated */
 (() => {
 const L = window.L, G = L.GL, SH = G.SH, el = L.el;
 
@@ -163,7 +163,7 @@ L.openDevelop = (opt) => {
     const cv = el('canvas', { class: 'dv-canvas' }), wrap = el('div', { class: 'dv-view' }, cv), hc = el('canvas', { width: 256, height: 90, class: 'dv-hist' });
     const side = el('div', { class: 'dv-side' }), ctx = cv.getContext('2d'); let vw = 1, vh = 1, dpr = 1, q = 0, rows = [], histT = 0;
     const fit = () => { D.z = Math.min((vw - 40) / src.w, (vh - 40) / src.h); D.px = (vw - src.w * D.z) / 2; D.py = (vh - src.h * D.z) / 2; };
-    const draw = () => { q = 0; if (!D) return; const W = cv.width, H = cv.height; ctx.fillStyle = '#161617'; ctx.fillRect(0, 0, W, H);
+    const draw = () => { q = 0; if (!D) return; const W = cv.width, H = cv.height; ctx.fillStyle = L.workColor || '#e5a89b'; ctx.fillRect(0, 0, W, H);
       const x0 = Math.max(0, D.px), y0 = Math.max(0, D.py), x1 = Math.min(vw, D.px + src.w * D.z), y1 = Math.min(vh, D.py + src.h * D.z); if (x1 - x0 < 1 || y1 - y0 < 1) return;
       const ow = Math.round((x1 - x0) * dpr), oh = Math.round((y1 - y0) * dpr), zz = D.z;
       try { const c = renderRegion(T, src, D.before ? base : s, raw, (x0 - D.px) / zz, (y0 - D.py) / zz, (x1 - x0) / zz, (y1 - y0) / zz, ow, oh); ctx.drawImage(c, 0, c.height - oh, ow, oh, Math.round(x0 * dpr), Math.round(y0 * dpr), ow, oh); } catch (e) { console.error(e); return; }
@@ -197,7 +197,7 @@ L.openDevelop = (opt) => {
     const preSel = el('select', { onchange: () => { const p = PRESETS[preSel.value]; preSel.selectedIndex = 0; if (!p) return; const keepWB = [s.wbT, s.wbTi], ex = s.exp; Object.assign(s, JSON.parse(JSON.stringify(base)), { wbT: keepWB[0], wbTi: keepWB[1], exp: ex }, JSON.parse(JSON.stringify(p))); if (p.exp != null) s.exp = ex + p.exp; sync(); } }, Object.keys(PRESETS).map(k => el('option', null, k)));
     const zl = el('span', { class: 'dv-z' }, 'Fit');
     const meta = opt && opt.meta ? opt.meta : (layer && layer.raw && L.doc.raws[layer.raw.key].meta) || '';
-    side.append(el('div', { class: 'dv-head' }, hc, el('div', { class: 'dv-meta' }, meta), el('div', { class: 'row2' }, el('button', { class: 'btn', title: 'Let Lumen pick exposure and tone', onclick: () => { L.devAuto(s, T.stats); sync(); } }, '✨ Auto'), preSel, el('button', { class: 'btn', onclick: () => { const b2 = JSON.parse(JSON.stringify(base)); for (const k in b2) s[k] = b2[k]; sync(); } }, 'Reset'))),
+    side.append(el('div', { class: 'dv-head' }, hc, el('div', { class: 'dv-meta' }, meta), el('div', { class: 'row2' }, el('button', { class: 'btn', title: 'Let Sol pick exposure and tone', onclick: () => { L.devAuto(s, T.stats); sync(); } }, '✨ Auto'), preSel, el('button', { class: 'btn', onclick: () => { const b2 = JSON.parse(JSON.stringify(base)); for (const k in b2) s[k] = b2[k]; sync(); } }, 'Reset'))),
       sec('Profile & White Balance', true, el('label', { class: 'sel' }, el('span', null, 'Look'), profSel), el('div', { class: 'row2' }, el('label', { class: 'sel' }, el('span', null, 'White balance'), wbSel), wbB), R('wbT', 'Temperature (blue ↔ yellow)', -150, 150), R('wbTi', 'Tint (green ↔ magenta)', -150, 150)),
       sec('Light', true, R('exp', 'Exposure', -5, 5, 0.05, ' EV'), R('contrast', 'Contrast', -100, 100), R('hi', 'Highlights', -100, 100), R('sh', 'Shadows', -100, 100), R('wh', 'Whites', -100, 100), R('bl', 'Blacks', -100, 100)),
       sec('Colour & Presence', true, R('vib', 'Vibrance', -100, 100), R('sat', 'Saturation', -100, 100), R('clarity', 'Clarity', -100, 100), R('dehaze', 'Dehaze', -100, 100)),

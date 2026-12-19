@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — application wiring: actions, menus, keyboard shortcuts, start-up */
+/* Sol — application wiring: actions, menus, keyboard shortcuts, start-up */
 (() => {
 const L = window.L, el = L.el, FX = L.FX;
 const need = () => { if (!L.doc) { L.toast('Open a photo first (File ▸ Open, or drop one into the window).'); return false; } return true; };
@@ -12,6 +12,7 @@ A.newDoc = () => L.form('New Document', [{ k: 'name', type: 'text', label: 'Name
 A.open = () => L.pickFiles(false);
 A.place = () => { if (need()) L.pickFiles(true); };
 A.save = () => { if (need()) L.saveProject(); };
+A.saveAs = () => { if (need()) L.saveProject(true); };
 A.exportAs = () => { if (!need()) return; const d = L.doc; L.form('Export Image', [{ k: 'format', type: 'select', label: 'Format', opts: [['jpeg', 'JPEG — photos, small files (best for sharing)'], ['png', 'PNG — lossless, keeps transparency'], ['webp', 'WebP — modern, very small']] }, R('quality', 'Quality (JPEG / WebP)', 10, 100, 92, 1, '%'), R('long', 'Longest side', 100, Math.max(d.w, d.h), Math.max(d.w, d.h), 1, 'px')],
   { format: 'jpeg', quality: 92, long: Math.max(d.w, d.h) }, p => L.exportImage({ format: p.format, quality: p.quality, scale: p.long / Math.max(d.w, d.h) }), { okLabel: 'Export…', note: `Full size is ${d.w} × ${d.h} px. Lower “Longest side” to make a smaller copy (e.g. 2048 for social media).` }); };
 A.quickJpeg = () => { if (need()) L.exportImage({ format: 'jpeg', quality: 92, scale: 1 }); };
@@ -36,7 +37,7 @@ A.layerStyle = () => { if (!need()) return; const l = L.active(); if (!l || l.ty
 A.develop = () => { if (need()) L.openDevelop(); };
 A.lastFilter = () => { if (!L.lastFilter) return L.toast('No filter has been used yet.'); L.busy('Applying…', async () => L.applyFx(L.lastFilter.id, L.lastFilter.params)); };
 A.fullscreen = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
-A.fonts = async () => { if (!window.queryLocalFonts) return L.toast('This browser cannot list installed fonts (Chrome can).'); try { const fs = await window.queryLocalFonts(), fam = [...new Set(fs.map(f => f.family))].sort(); if (fam.length) { L.FONTS = fam; L.tools.text.opts[0].opts = fam.map(f => [f, f]); L.emit('opt'); L.toast(`Loaded ${fam.length} fonts from your Mac — choose them in the Text tool.`); } } catch (e) { L.toast('Font access was not allowed.'); } };
+A.fonts = async () => { if (!window.queryLocalFonts) return L.toast('Installed fonts cannot be listed here.'); try { const fs = await window.queryLocalFonts(), fam = [...new Set(fs.map(f => f.family))].sort(); if (fam.length) { L.FONTS = fam; L.tools.text.opts[0].opts = fam.map(f => [f, f]); L.emit('opt'); L.toast(`Loaded ${fam.length} fonts from your Mac — choose them in the Text tool.`); } } catch (e) { L.toast('Font access was not allowed.'); } };
 A.help = () => L.message('Quick Start', `
 <h3>The 60-second tour</h3>
 <ol>
@@ -62,7 +63,7 @@ A.keys = () => L.message('Keyboard Shortcuts', `<div class="keys">${[['Tools', [
   ['Editing', [['⌘Z / ⇧⌘Z', 'Undo / Redo'], ['⌘C ⌘X ⌘V', 'Copy, cut, paste'], ['⌘T or ⌃T', 'Free Transform'], ['⌘A / ⌘D', 'Select all / Deselect'], ['⇧⌘I', 'Invert selection'], ['Delete', 'Erase selection'], ['⇧F5', 'Fill…'], ['⌘J', 'Duplicate layer'], ['⌘E', 'Merge down'], ['Enter / Esc', 'Apply / cancel crop, transform, text']]],
   ['Image', [['⌘L', 'Levels'], ['⌘M', 'Curves'], ['⌘U', 'Hue/Saturation'], ['⌘B', 'Colour Balance'], ['⌘I', 'Invert'], ['⇧⌘R', 'Develop (Camera Raw)'], ['⌥⌘F', 'Repeat last filter']]],
   ['View & files', [['⌘+ / ⌘−', 'Zoom in / out'], ['⌘0 / ⌘1', 'Fit / 100%'], ['Space + drag', 'Pan'], ['⌘O', 'Open'], ['⌘S', 'Save project'], ['⇧⌘E', 'Export As…'], ['F', 'Full screen']]]].map(([h, rows]) => `<div><h3>${h}</h3>${rows.map(([k, t]) => `<p><kbd>${k}</kbd> ${t}</p>`).join('')}</div>`).join('')}</div><p class="note">⌘ shortcuts also work with Ctrl. If the browser grabs a shortcut (⌘T, ⌘N, ⌘W), use Ctrl instead or the menu.</p>`, 'Close');
-A.limits = () => L.message('What this editor can and cannot do', `<p>Lumen covers the everyday core of Photoshop and Camera Raw. A few honest limits:</p><ul>
+A.limits = () => L.message('What this editor can and cannot do', `<p>Sol covers the everyday core of Photoshop and Camera Raw. A few honest limits:</p><ul>
 <li><b>8-bit editing after Develop.</b> RAW files are processed with full 16-bit precision in the Develop screen; layers afterwards are 8-bit sRGB. Do big exposure and colour moves in Develop.</li>
 <li><b>No AI features</b> — no Generative Fill, Select Subject, Sky Replacement or Neural Filters. Content-Aware Fill here is a simpler version that works best on small objects against plain backgrounds.</li>
 <li><b>No pen/vector paths, layer groups, clipping masks, smart objects, Liquify, perspective warp, CMYK or colour-managed printing.</b></li>
@@ -75,7 +76,7 @@ const fxMenu = cat => Object.entries(FX).filter(([, f]) => f.cat === cat).map(([
 const ADJ = ['brightness', 'levels', 'curves', 'exposure', '-', 'vibrance', 'huesat', 'colorbalance', 'temp', 'bw', 'photofilter', 'mixer', '-', 'invert', 'posterize', 'threshold', 'gradmap'];
 const KEYS = { levels: 'mod+l', curves: 'mod+m', huesat: 'mod+u', colorbalance: 'mod+b', invert: 'mod+i', desaturate: 'mod+shift+u' };
 const MENUS = [
-  { label: 'File', items: [{ label: 'New…', key: 'mod+alt+n', act: A.newDoc }, { label: 'Open…', key: 'mod+o', act: A.open }, { label: 'Place Image as Layer…', act: A.place }, '-', { label: 'Save Project (keeps layers)…', key: 'mod+s', act: A.save }, { label: 'Export As… (JPEG, PNG, WebP)', key: 'mod+shift+e', act: A.exportAs }, { label: 'Quick Export as JPEG', act: A.quickJpeg }, { label: 'Export as Photoshop PSD…', act: () => { if (need()) L.exportPsd(); } }, '-', { label: 'Close', key: 'mod+alt+w', act: A.close }] },
+  { label: 'File', items: [{ label: 'New…', key: 'mod+alt+n', act: A.newDoc }, { label: 'Open…', key: 'mod+o', act: A.open }, { label: 'Place Image as Layer…', act: A.place }, '-', { label: 'Save Project (keeps layers)', key: 'mod+s', act: A.save }, { label: 'Save Project As…', key: 'mod+shift+s', act: A.saveAs }, { label: 'Export As… (JPEG, PNG, WebP)', key: 'mod+shift+e', act: A.exportAs }, { label: 'Quick Export as JPEG', act: A.quickJpeg }, { label: 'Export as Photoshop PSD…', act: () => { if (need()) L.exportPsd(); } }, '-', { label: 'Close', key: 'mod+alt+w', act: A.close }] },
   { label: 'Edit', items: [{ label: 'Undo', key: 'mod+z', act: () => L.doc && L.hist.undo() }, { label: 'Redo', key: 'mod+shift+z', act: () => L.doc && L.hist.redo() }, '-', { label: 'Cut', act: () => L.copy(false, true) }, { label: 'Copy', act: () => L.copy(false) }, { label: 'Copy Merged', key: 'mod+shift+c', act: () => L.copy(true) }, { label: 'Paste', act: () => L.paste() }, { label: 'Clear', act: () => L.clear() }, '-',
     { label: 'Fill…', key: 'shift+f5', act: A.fill }, { label: 'Stroke…', act: A.stroke }, { label: 'Content-Aware Fill', act: () => L.contentFill() }, '-', { label: 'Free Transform', key: 'mod+t', act: () => L.startTransform() },
     { label: 'Transform', sub: [{ label: 'Flip Layer Horizontal', act: () => L.layerFlip(true) }, { label: 'Flip Layer Vertical', act: () => L.layerFlip(false) }] }, '-', { label: 'Load Fonts from this Mac', act: A.fonts }] },
@@ -131,7 +132,7 @@ window.addEventListener('DOMContentLoaded', () => {
   L.$('#w-open').addEventListener('click', A.open); L.$('#w-new').addEventListener('click', A.newDoc); L.$('#w-help').addEventListener('click', A.help);
   for (const [id, fn] of [['lb-new', () => L.layerNew()], ['lb-adj', e => L.contextMenu(e, ADJ.map(id2 => id2 === '-' ? '-' : { label: FX[id2].name, act: () => L.addAdjust(id2) }))], ['lb-mask', () => L.maskAdd(L.doc && L.doc.sel ? 'sel' : 'show')], ['lb-fx', A.layerStyle], ['lb-dup', () => L.layerDup()], ['lb-del', () => L.layerDel()]]) L.$('#' + id).addEventListener('click', fn);
   L.setTool('move'); L.emit('docs'); L.emit('color');
-  if (!glok) L.toast('WebGL2 is not available — filters, adjustments and RAW developing will not work. Try Google Chrome.', 10000);
+  if (!glok) L.toast('WebGL2 is not available — filters, adjustments and RAW developing will not work.', 10000);
   window.addEventListener('error', e => console.error('Unhandled', e.message));
 });
 })();

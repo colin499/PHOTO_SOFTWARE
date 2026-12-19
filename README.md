@@ -1,14 +1,21 @@
-# Lumen Photo Editor
+# Sol
 
-A Photoshop-style photo editor with a camera RAW developer. It runs locally in your browser; photos never leave your computer.
+A Photoshop-style photo editor with a camera RAW developer. A Mac app (Electron); photos never leave your computer. Styling follows colinlysik.com.
 
 ## Start
 
-Double-click **Start Photo Editor.command** (macOS). It starts a small local server and opens the editor in Chrome. Keep the Terminal window open while you edit.
+**Mac app:** open **Sol** from the Applications folder. Saving and exporting use the normal macOS save window and write straight to disk.
 
-Or from a terminal: `python3 serve.py`
+To rebuild the app after changing the code (needs Node.js):
 
-Requires Python 3 and Google Chrome (other browsers may work but are untested).
+```
+npm install
+npm run build        # creates dist/Sol-darwin-arm64/Sol.app
+```
+
+Then drag `Sol.app` into Applications. `npm start` runs it without building.
+
+**In a browser instead:** double-click **Start Sol in Browser.command** (needs Python 3 and Google Chrome).
 
 ## What it does
 
@@ -16,7 +23,7 @@ Requires Python 3 and Google Chrome (other browsers may work but are untested).
 - **Layers** with blend modes, opacity, masks, adjustment layers, text, shapes and layer styles.
 - **Tools**: move, marquee, lasso, magic wand, quick selection, crop/straighten, eyedropper, spot healing, healing brush, clone stamp, brush, eraser, gradient, paint bucket, dodge/burn/sponge, blur/sharpen/smudge, text, shapes, free transform.
 - **Adjustments and filters** (GPU): levels, curves, hue/saturation, colour balance, black & white, blurs, sharpening, noise, distortions, vignette and more.
-- **Files**: opens RAW, JPEG, PNG, WebP, GIF, PSD; exports JPEG/PNG/WebP/PSD; saves `.lumen` projects that keep every layer and the original RAW.
+- **Files**: opens RAW, JPEG, PNG, WebP, GIF, PSD; exports JPEG/PNG/WebP/PSD; saves `.sol` projects that keep every layer and the original RAW.
 
 See **Help ▸ Quick Start** and **Help ▸ What this editor can and cannot do** inside the app.
 
@@ -24,3 +31,4 @@ See **Help ▸ Quick Start** and **Help ▸ What this editor can and cannot do**
 
 - `vendor/libraw` — LibRaw compiled to WebAssembly (libraw-wasm-nothread), see its LICENSE.
 - `vendor/ag-psd` — PSD reading/writing, MIT.
+- `vendor/fonts` — IBM Plex Mono, SIL Open Font License.

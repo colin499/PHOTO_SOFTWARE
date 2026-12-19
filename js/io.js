@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — opening, saving, exporting; RAW decoding (LibRaw), PSD (ag-psd), project files */
+/* Sol — opening, saving, exporting; RAW decoding (LibRaw), PSD (ag-psd), project files */
 (() => {
 const L = window.L;
 const RAW_EXT = ['raf', 'cr2', 'cr3', 'crw', 'nef', 'nrw', 'arw', 'srf', 'sr2', 'dng', 'orf', 'ori', 'rw2', 'raw', 'rwl', 'pef', 'ptx', 'srw', 'x3f', '3fr', 'fff', 'iiq', 'erf', 'mef', 'mos', 'mrw', 'kdc', 'dcr', 'gpr', 'dcs', 'k25', 'rwz', 'bay', 'cap', 'eip'];
@@ -44,23 +44,27 @@ L.openFiles = async (files, asLayer) => {
   for (const file of files) {
     const e = ext(file.name);
     try {
-      if (e === 'lumen') await loadProject(file);
+      if (e === 'sol' || e === 'lumen') await loadProject(file);
       else if (e === 'psd') await loadPsd(file);
       else if (RAW_EXT.includes(e)) { if (asLayer) L.toast('RAW files open as their own document.'); await openRaw(file); }
       else { const cv = await bitmapCanvas(file);
         if (asLayer && L.doc) { const d = L.doc, k = Math.min(1, d.w / cv.width, d.h / cv.height); let c2 = cv; if (k < 1) { c2 = L.mk(cv.width * k, cv.height * k); const c = L.cx(c2); c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, c2.width, c2.height); } L.pasteCanvas(c2, null, null, base(file.name)); }
         else L.newDocFromCanvas(cv, base(file.name)); }
-    } catch (er) { console.error(er); L.toast(`Could not open ${file.name}. ` + (e === 'heic' || e === 'heif' ? 'HEIC photos are not supported by Chrome — export as JPEG first.' : e === 'tif' || e === 'tiff' ? 'TIFF is not supported yet.' : 'The format is not supported.'), 7000); }
+    } catch (er) { console.error(er); L.toast(`Could not open ${file.name}. ` + (e === 'heic' || e === 'heif' ? 'HEIC photos are not supported — export as JPEG first.' : e === 'tif' || e === 'tiff' ? 'TIFF is not supported yet.' : 'The format is not supported.'), 7000); }
   }
 };
 L.pickFiles = asLayer => { const i = L.$('#file'); i.value = ''; i.onchange = () => L.openFiles([...i.files], asLayer); i.click(); };
 
 /* ---------- save helpers ---------- */
-L.saveBlob = async (blob, name, desc, mime, exts) => {
+L.saveBlob = async (blob, name, desc, mime, exts, path) => {
+  if (window.solNative) {   // Mac app: a normal macOS save window, written straight to disk. Returns the path.
+    const p = await window.solNative.save({ name, desc, exts, path: path || '', data: await blob.arrayBuffer() });
+    if (!p) return false; L.toast('Saved ' + p.replace(/^\/Users\/[^/]+\//, '~/'), 5000); return p;
+  }
   if (window.showSaveFilePicker) { try { const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: desc, accept: { [mime]: exts } }] }); const w = await h.createWritable(); await w.write(blob); await w.close(); L.toast('Saved ' + h.name); return true; } catch (e) { if (e.name === 'AbortError') return false; console.warn(e); } }
   const a = L.el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); L.toast('Saved to your Downloads folder: ' + name); return true;
 };
-L.exportImage = async o => {
+L.exportImage = async o => { if (L.textEdit && L.commitText) L.commitText();
   const d = L.doc; if (!d) return;
   await L.busy('Exporting…', async () => {
     let cv = L.flatten(d); const k = o.scale || 1;
@@ -73,7 +77,7 @@ L.exportImage = async o => {
 
 /* ---------- project files (.lumen): everything, including layers, masks and the original RAW ---------- */
 const MAGIC = 'LUMEN1\n';
-L.saveProject = async () => {
+L.saveProject = async saveAs => { if (L.textEdit && L.commitText) L.commitText();
   const d = L.doc; if (!d) return;
   await L.busy('Saving project…', async () => {
     const blobs = [], add = async cv => { blobs.push(await toBlob(cv, 'image/png')); return blobs.length - 1; };
@@ -81,14 +85,14 @@ L.saveProject = async () => {
     const raws = {}; for (const k in d.raws) { if (!d.layers.some(l => l.raw && l.raw.key === k)) continue; const r = d.raws[k]; blobs.push(new Blob([r.bytes])); raws[k] = { w: r.w, h: r.h, fileName: r.fileName, meta: r.meta, bytes: blobs.length - 1 }; }
     const head = new TextEncoder().encode(JSON.stringify({ v: 1, name: d.name, w: d.w, h: d.h, activeId: d.activeId, layers, raws, blobs: blobs.map(b => b.size) }));
     const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length, true);
-    const ok = await L.saveBlob(new Blob([MAGIC, len, head, ...blobs]), d.name + '.lumen', 'Lumen project', 'application/octet-stream', ['.lumen']);
-    if (ok) { d.saved = true; L.emit('docs'); }
+    const ok = await L.saveBlob(new Blob([MAGIC, len, head, ...blobs]), d.name + '.sol', 'Sol project', 'application/octet-stream', ['.sol'], saveAs ? '' : d.path);
+    if (ok) { if (typeof ok === 'string') { d.path = ok; d.name = base(ok.split('/').pop()); } d.saved = true; L.emit('docs'); }
   });
 };
 const loadProject = file => L.busy('Opening project…', async () => {
-  const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf); if (new TextDecoder().decode(u8.subarray(0, 7)) !== MAGIC) throw new Error('Not a Lumen project file');
+  const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf); if (new TextDecoder().decode(u8.subarray(0, 7)) !== MAGIC) throw new Error('Not a Sol project file');
   const hl = new DataView(buf).getUint32(7, true), head = JSON.parse(new TextDecoder().decode(u8.subarray(11, 11 + hl))); let off = 11 + hl; const parts = head.blobs.map(n => { const p = u8.subarray(off, off + n); off += n; return p; });
-  const d = L.newDoc(head.name || base(file.name), head.w, head.h);
+  const d = L.newDoc(head.name || base(file.name), head.w, head.h); { const fp = file.solPath || (window.solNative ? window.solNative.pathOf(file) : ''); if (fp && /\.sol$/i.test(fp)) { d.path = fp; d.name = base(file.name); } }
   for (const l of head.layers) { const nl = L.newLayer({ ...l, id: L.uid() }); nl.canvas = l.canvas != null ? await bitmapCanvas(new Blob([parts[l.canvas]], { type: 'image/png' })) : null; nl.mask = l.mask != null ? await bitmapCanvas(new Blob([parts[l.mask]], { type: 'image/png' })) : null; if (l.id === head.activeId) d.activeId = nl.id; d.layers.push(nl); }
   for (const k in head.raws) { const r = head.raws[k]; d.raws[k] = { w: r.w, h: r.h, fileName: r.fileName, meta: r.meta, bytes: parts[r.bytes].slice(), data: null }; }
   if (!d.activeId && d.layers.length) d.activeId = d.layers[d.layers.length - 1].id; L.addDoc(d);
@@ -104,7 +108,7 @@ const loadPsd = file => L.busy('Opening Photoshop file…', async () => {
   if (!d.layers.length) throw new Error('No readable layers'); d.activeId = d.layers[d.layers.length - 1].id; L.addDoc(d);
   L.toast('Photoshop file opened. Adjustment layers, effects and editable text from Photoshop are not imported.', 6000);
 });
-L.exportPsd = () => { const d = L.doc; if (!d) return; return L.busy('Writing Photoshop file…', async () => {
+L.exportPsd = () => { if (L.textEdit && L.commitText) L.commitText(); const d = L.doc; if (!d) return; return L.busy('Writing Photoshop file…', async () => {
   const inv = Object.fromEntries(Object.entries(PSB).map(([a, b]) => [b, a]));
   const children = d.layers.filter(l => l.canvas).map(l => ({ name: l.name, left: l.x, top: l.y, canvas: l.canvas, opacity: l.opacity, hidden: !l.visible, blendMode: inv[l.blend] || 'normal' }));
   const buf = window.agPsd.writePsd({ width: d.w, height: d.h, children, canvas: L.copyCanvas(L.flatten(d)) });
@@ -125,6 +129,7 @@ L.initIO = () => {
   window.addEventListener('copy', e => { if (e.target.matches && e.target.matches('input,textarea')) return; if (L.modal || !L.doc) return; e.preventDefault(); L.copy(e.shiftKey); });
   window.addEventListener('cut', e => { if (e.target.matches && e.target.matches('input,textarea')) return; if (L.modal || !L.doc) return; e.preventDefault(); L.copy(false, true); });
   window.addEventListener('blur', () => { if (L.clip) L.clip.own = false; });
+  if (window.solNative) { window.solNative.onOpen(f => { const file = new File([f.data], f.name); file.solPath = f.path; L.openFiles([file], false); }); window.solNative.ready(); }
   window.addEventListener('beforeunload', e => { if (L.docs.some(d => !d.saved)) { e.preventDefault(); e.returnValue = ''; } });
 };
 })();

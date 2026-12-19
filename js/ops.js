@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — edit / layer / image / filter operations */
+/* Sol — edit / layer / image / filter operations */
 (() => {
 const L = window.L, G = L.GL, FX = L.FX;
 const need = () => { if (!L.doc) { L.toast('Open a photo first (File ▸ Open)'); return false; } return true; };

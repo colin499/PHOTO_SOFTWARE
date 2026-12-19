@@ -1,5 +1,5 @@
 'use strict';
-/* Lumen — pointer plumbing, move/transform/crop/text/shape/eyedropper/hand/zoom tools */
+/* Sol — pointer plumbing, move/transform/crop/text/shape/eyedropper/hand/zoom tools */
 (() => {
 const L = window.L;
 const O = () => L.O[L.toolId];
