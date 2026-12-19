@@ -87,7 +87,7 @@ G.draw = (P, u, w, h) => {
   for (const k in u) {
     const d = P.u[k], v = u[k]; if (!d || v == null) continue;
     switch (d.type) {
-      case gl.SAMPLER_2D: gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(d.loc, unit++); break;
+      case gl.SAMPLER_2D: case gl.UNSIGNED_INT_SAMPLER_2D: gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(d.loc, unit++); break;
       case gl.FLOAT: d.size > 1 ? gl.uniform1fv(d.loc, v) : gl.uniform1f(d.loc, +v); break;
       case gl.INT: case gl.BOOL: gl.uniform1i(d.loc, v | 0); break;
       case gl.FLOAT_VEC2: gl.uniform2fv(d.loc, v); break;

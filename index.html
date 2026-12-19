@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen Photo Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <div id="menubar"><div id="logo">◐ Lumen</div><div id="menus"></div><div id="tabs"></div></div>
+  <div id="optbar"></div>
+  <div id="main">
+    <div id="toolbar"></div>
+    <div id="viewport">
+      <canvas id="view"></canvas><canvas id="overlay"></canvas>
+      <div id="textbox" hidden><textarea rows="3" placeholder="Type your text…" spellcheck="false"></textarea><div class="row2"><span class="hintline">⌘↩ to finish · Esc to cancel</span><button class="btn small" id="tb-cancel">✕</button><button class="btn small primary" id="tb-ok">✓ Done</button></div></div>
+      <div id="welcome">
+        <div class="wbox">
+          <h1>◐ Lumen Photo Editor</h1>
+          <p>Drop a photo anywhere in this window, or:</p>
+          <div class="wbtns"><button class="btn primary big" id="w-open">Open photo…</button><button class="btn big" id="w-new">New blank document</button><button class="btn big" id="w-help">Quick start guide</button></div>
+          <p class="note">Opens camera RAW files (Fujifilm RAF, Canon CR2/CR3, Nikon NEF, Sony ARW, DNG and many more), JPEG, PNG, WebP, GIF, Photoshop PSD and Lumen projects.<br>Everything runs on this computer — your photos are never uploaded.</p>
+        </div>
+      </div>
+    </div>
+    <div id="panels">
+      <section class="panel"><h2>Colour <span id="coltarget"></span></h2>
+        <canvas id="sv" width="232" height="120"></canvas>
+        <input type="range" id="hue" min="0" max="360" value="0">
+        <div class="row2"><label class="sel"><span>Hex</span><input type="text" id="hex" maxlength="7"></label></div>
+        <div id="palette"></div>
+      </section>
+      <section class="panel"><h2>Histogram</h2><canvas id="histo" width="232" height="70"></canvas></section>
+      <section class="panel"><h2>Properties</h2><div id="props"></div></section>
+      <section class="panel grow"><h2>Layers</h2>
+        <div class="row2"><select id="l-blend" title="Blend mode: how this layer mixes with the layers below"></select><label class="chk" title="Lock the layer so it cannot be changed by accident"><input type="checkbox" id="l-lock">Lock</label></div>
+        <div id="l-opacity"></div>
+        <div id="layers"></div>
+        <div id="lbtns">
+          <button id="lb-new" title="New empty layer">＋</button><button id="lb-adj" title="New adjustment layer (non-destructive brightness, colour…)">◐</button><button id="lb-mask" title="Add layer mask (hide parts of a layer without erasing)">◻︎</button>
+          <button id="lb-fx" title="Layer style: drop shadow, glow, stroke">fx</button><button id="lb-dup" title="Duplicate layer">⧉</button><button id="lb-del" title="Delete layer">🗑</button>
+        </div>
+      </section>
+      <section class="panel"><h2>History</h2><div id="history"></div></section>
+    </div>
+  </div>
+  <div id="status"><span id="st-zoom"></span><span id="st-size"></span><span id="st-pos"></span><span id="st-info"></span><span id="st-hint"></span></div>
+</div>
+<div id="dialogs"></div>
+<div id="develop" hidden></div>
+<div id="tip" hidden></div>
+<div id="drop" hidden><div>Drop to open<br><small>hold Shift to add as a layer</small></div></div>
+<div id="busy" hidden><div class="spin"></div><div id="busymsg"></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="file" multiple hidden>
+<script src="vendor/ag-psd/ag-psd.js"></script>
+<script src="js/core.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/render.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/tools2.js"></script>
+<script src="js/ops.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/dev.js"></script>
+<script src="js/io.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

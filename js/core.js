@@ -134,10 +134,10 @@ L.hist = {
     L.emit('history'); L.emit('layers'); L.emit('docs');
   },
   cancel() { const d = L.doc, p = d && d.pending; if (!p) return; d.pending = null; swapPatches(p.patches); restore(d, p.before); L.emit('layers'); L.emit('sel'); L.redraw(); },
-  undo() { const d = L.doc; if (!d || !d.undo.length) return; if (L.cancelModes) L.cancelModes(); const e = d.undo.pop(); swapPatches(e.patches); restore(d, e.before); d.redo.push(e); this.after(); },
-  redo() { const d = L.doc; if (!d || !d.redo.length) return; if (L.cancelModes) L.cancelModes(); const e = d.redo.pop(); swapPatches(e.patches); restore(d, e.after); d.undo.push(e); this.after(); },
+  undo() { const d = L.doc; if (!d || !d.undo.length) return; if (L.cancelModes) L.cancelModes(); const e = d.undo.pop(); this.sz = d.w + 'x' + d.h; swapPatches(e.patches); restore(d, e.before); d.redo.push(e); this.after(); },
+  redo() { const d = L.doc; if (!d || !d.redo.length) return; if (L.cancelModes) L.cancelModes(); const e = d.redo.pop(); this.sz = d.w + 'x' + d.h; swapPatches(e.patches); restore(d, e.after); d.undo.push(e); this.after(); },
   goto(n) { const d = L.doc; while (d.undo.length > n) this.undo(); while (d.undo.length < n && d.redo.length) this.redo(); },
-  after() { const d = L.doc; d.saved = false; L.emit('history'); L.emit('layers'); L.emit('sel'); L.emit('docs'); L.redraw(); },
+  after() { const d = L.doc; d.saved = false; if (this.sz !== d.w + 'x' + d.h && L.fit) L.fit(); L.emit('history'); L.emit('layers'); L.emit('sel'); L.emit('docs'); L.redraw(); },
 };
 /* run fn as one undoable step */
 L.edit = (name, fn) => { L.hist.begin(name); try { fn(); } catch (e) { L.hist.cancel(); throw e; } L.hist.commit(); L.emit('sel'); L.redraw(); };
