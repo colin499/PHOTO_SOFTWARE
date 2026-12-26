@@ -19,8 +19,8 @@
       <div id="welcome">
         <div class="wbox">
           <h1>Sol</h1>
-          <p>Drop a photo anywhere in this window, or:</p>
-          <div class="wbtns"><button class="btn primary big" id="w-open">Open photo…</button><button class="btn big" id="w-new">New blank document</button><button class="btn big" id="w-help">Quick start guide</button></div>
+          <p>Drop a photo — or a whole folder of photos — anywhere in this window, or:</p>
+          <div class="wbtns"><button class="btn primary big" id="w-open">Open photo…</button><button class="btn big" id="w-lib">Library: SD card or folder</button><button class="btn big" id="w-new">New blank document</button><button class="btn big" id="w-help">Quick start guide</button></div>
           <p class="note">Opens camera RAW files (Fujifilm RAF, Canon CR2/CR3, Nikon NEF, Sony ARW, DNG and many more), JPEG, PNG, WebP, GIF, Photoshop PSD and Sol projects.<br>Everything runs on this computer — your photos are never uploaded.</p>
         </div>
       </div>
@@ -49,9 +49,10 @@
   <div id="status"><span id="st-zoom"></span><span id="st-size"></span><span id="st-pos"></span><span id="st-info"></span><span id="st-hint"></span></div>
 </div>
 <div id="dialogs"></div>
+<div id="library" hidden></div>
 <div id="develop" hidden></div>
 <div id="tip" hidden></div>
-<div id="drop" hidden><div>Drop to open<br><small>hold Shift to add as a layer</small></div></div>
+<div id="drop" hidden><div>Drop to open<br><small>a folder opens in the Library · hold Shift to add a photo as a layer</small></div></div>
 <div id="busy" hidden><div class="spin"></div><div id="busymsg"></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="file" multiple hidden>
@@ -66,6 +67,7 @@
 <script src="js/ui.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/io.js"></script>
+<script src="js/lib.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -10,6 +10,8 @@ A.newDoc = () => L.form('New Document', [{ k: 'name', type: 'text', label: 'Name
   R('w', 'Width', 1, 12000, 1920, 1, 'px'), R('h', 'Height', 1, 12000, 1080, 1, 'px'), { k: 'bgc', type: 'select', label: 'Background', opts: [['white', 'White'], ['black', 'Black'], ['bg', 'Background colour'], ['none', 'Transparent']] }],
   { name: 'Untitled', preset: '', w: 1920, h: 1080, bgc: 'white' }, p => { if (p.preset) { const [w, h] = p.preset.split('x').map(Number); p.w = w; p.h = h; } const cv = L.mk(p.w, p.h); if (p.bgc !== 'none') { const c = L.cx(cv); c.fillStyle = p.bgc === 'white' ? '#fff' : p.bgc === 'black' ? '#000' : L.bg; c.fillRect(0, 0, p.w, p.h); } L.newDocFromCanvas(cv, p.name || 'Untitled'); }, { okLabel: 'Create', note: 'Pick a preset or type a size. A preset overrides the width and height.' });
 A.open = () => L.pickFiles(false);
+A.library = () => L.toggleLibrary();
+A.openFolder = () => L.libraryPick();
 A.place = () => { if (need()) L.pickFiles(true); };
 A.save = () => { if (need()) L.saveProject(); };
 A.saveAs = () => { if (need()) L.saveProject(true); };
@@ -41,7 +43,7 @@ A.fonts = async () => { if (!window.queryLocalFonts) return L.toast('Installed f
 A.help = () => L.message('Quick Start', `
 <h3>The 60-second tour</h3>
 <ol>
-<li><b>Open a photo</b> — File ▸ Open, or drag it into the window. RAW files from your camera (RAF, CR3, NEF, ARW, DNG…) open in the <b>Develop</b> screen first: fix exposure, white balance and colour there, then press <b>Open photo</b>.</li>
+<li><b>Open a photo</b> — File ▸ Open, or drag it into the window. To pick from many, plug in your camera’s SD card or drag a folder in: the <b>Library</b> (File ▸ Library) shows them all, and a double-click opens one. RAW files from your camera (RAF, CR3, NEF, ARW, DNG…) open in the <b>Develop</b> screen first: fix exposure, white balance and colour there, then press <b>Open photo</b>.</li>
 <li><b>Tools are on the left.</b> Hover over any tool to see what it does. The bar across the top changes its settings (size, opacity…).</li>
 <li><b>Layers are on the right.</b> Think of them as stacked sheets of glass. Edits on one layer never damage the others. The 👁 icon hides a layer.</li>
 <li><b>Made a mistake?</b> ⌘Z undoes it. The History panel lets you jump back many steps.</li>
@@ -62,7 +64,7 @@ A.keys = () => L.message('Keyboard Shortcuts', `<div class="keys">${[['Tools', [
   ['Painting', [['[ / ]', 'Smaller / larger brush'], ['⇧[ / ⇧]', 'Softer / harder brush'], ['1 … 0', 'Opacity 10% … 100%'], ['D', 'Black & white colours'], ['X', 'Swap colours'], ['⌥ click', 'Pick colour (Brush) / set source (Clone)'], ['⇧ click', 'Straight line from last point']]],
   ['Editing', [['⌘Z / ⇧⌘Z', 'Undo / Redo'], ['⌘C ⌘X ⌘V', 'Copy, cut, paste'], ['⌘T or ⌃T', 'Free Transform'], ['⌘A / ⌘D', 'Select all / Deselect'], ['⇧⌘I', 'Invert selection'], ['Delete', 'Erase selection'], ['⇧F5', 'Fill…'], ['⌘J', 'Duplicate layer'], ['⌘E', 'Merge down'], ['Enter / Esc', 'Apply / cancel crop, transform, text']]],
   ['Image', [['⌘L', 'Levels'], ['⌘M', 'Curves'], ['⌘U', 'Hue/Saturation'], ['⌘B', 'Colour Balance'], ['⌘I', 'Invert'], ['⇧⌘R', 'Develop (Camera Raw)'], ['⌥⌘F', 'Repeat last filter']]],
-  ['View & files', [['⌘+ / ⌘−', 'Zoom in / out'], ['⌘0 / ⌘1', 'Fit / 100%'], ['Space + drag', 'Pan'], ['⌘O', 'Open'], ['⌘S', 'Save project'], ['⇧⌘E', 'Export As…'], ['F', 'Full screen']]]].map(([h, rows]) => `<div><h3>${h}</h3>${rows.map(([k, t]) => `<p><kbd>${k}</kbd> ${t}</p>`).join('')}</div>`).join('')}</div><p class="note">⌘ shortcuts also work with Ctrl. If the browser grabs a shortcut (⌘T, ⌘N, ⌘W), use Ctrl instead or the menu.</p>`, 'Close');
+  ['View & files', [['⌘+ / ⌘−', 'Zoom in / out'], ['⌘0 / ⌘1', 'Fit / 100%'], ['Space + drag', 'Pan'], ['⌘O', 'Open'], ['⇧⌘O', 'Library (SD card / folder)'], ['⌘S', 'Save project'], ['⇧⌘E', 'Export As…'], ['F', 'Full screen']]]].map(([h, rows]) => `<div><h3>${h}</h3>${rows.map(([k, t]) => `<p><kbd>${k}</kbd> ${t}</p>`).join('')}</div>`).join('')}</div><p class="note">⌘ shortcuts also work with Ctrl. If the browser grabs a shortcut (⌘T, ⌘N, ⌘W), use Ctrl instead or the menu.</p>`, 'Close');
 A.limits = () => L.message('What this editor can and cannot do', `<p>Sol covers the everyday core of Photoshop and Camera Raw. A few honest limits:</p><ul>
 <li><b>8-bit editing after Develop.</b> RAW files are processed with full 16-bit precision in the Develop screen; layers afterwards are 8-bit sRGB. Do big exposure and colour moves in Develop.</li>
 <li><b>No AI features</b> — no Generative Fill, Select Subject, Sky Replacement or Neural Filters. Content-Aware Fill here is a simpler version that works best on small objects against plain backgrounds.</li>
@@ -76,7 +78,7 @@ const fxMenu = cat => Object.entries(FX).filter(([, f]) => f.cat === cat).map(([
 const ADJ = ['brightness', 'levels', 'curves', 'exposure', '-', 'vibrance', 'huesat', 'colorbalance', 'temp', 'bw', 'photofilter', 'mixer', '-', 'invert', 'posterize', 'threshold', 'gradmap'];
 const KEYS = { levels: 'mod+l', curves: 'mod+m', huesat: 'mod+u', colorbalance: 'mod+b', invert: 'mod+i', desaturate: 'mod+shift+u' };
 const MENUS = [
-  { label: 'File', items: [{ label: 'New…', key: 'mod+alt+n', act: A.newDoc }, { label: 'Open…', key: 'mod+o', act: A.open }, { label: 'Place Image as Layer…', act: A.place }, '-', { label: 'Save Project (keeps layers)', key: 'mod+s', act: A.save }, { label: 'Save Project As…', key: 'mod+shift+s', act: A.saveAs }, { label: 'Export As… (JPEG, PNG, WebP)', key: 'mod+shift+e', act: A.exportAs }, { label: 'Quick Export as JPEG', act: A.quickJpeg }, { label: 'Export as Photoshop PSD…', act: () => { if (need()) L.exportPsd(); } }, '-', { label: 'Close', key: 'mod+alt+w', act: A.close }] },
+  { label: 'File', items: [{ label: 'New…', key: 'mod+alt+n', act: A.newDoc }, { label: 'Open…', key: 'mod+o', act: A.open }, { label: 'Library (SD card or folder)', key: 'mod+shift+o', act: A.library }, { label: 'Open Folder in Library…', act: A.openFolder }, { label: 'Place Image as Layer…', act: A.place }, '-', { label: 'Save Project (keeps layers)', key: 'mod+s', act: A.save }, { label: 'Save Project As…', key: 'mod+shift+s', act: A.saveAs }, { label: 'Export As… (JPEG, PNG, WebP)', key: 'mod+shift+e', act: A.exportAs }, { label: 'Quick Export as JPEG', act: A.quickJpeg }, { label: 'Export as Photoshop PSD…', act: () => { if (need()) L.exportPsd(); } }, '-', { label: 'Close', key: 'mod+alt+w', act: A.close }] },
   { label: 'Edit', items: [{ label: 'Undo', key: 'mod+z', act: () => L.doc && L.hist.undo() }, { label: 'Redo', key: 'mod+shift+z', act: () => L.doc && L.hist.redo() }, '-', { label: 'Cut', act: () => L.copy(false, true) }, { label: 'Copy', act: () => L.copy(false) }, { label: 'Copy Merged', key: 'mod+shift+c', act: () => L.copy(true) }, { label: 'Paste', act: () => L.paste() }, { label: 'Clear', act: () => L.clear() }, '-',
     { label: 'Fill…', key: 'shift+f5', act: A.fill }, { label: 'Stroke…', act: A.stroke }, { label: 'Content-Aware Fill', act: () => L.contentFill() }, '-', { label: 'Free Transform', key: 'mod+t', act: () => L.startTransform() },
     { label: 'Transform', sub: [{ label: 'Flip Layer Horizontal', act: () => L.layerFlip(true) }, { label: 'Flip Layer Vertical', act: () => L.layerFlip(false) }] }, '-', { label: 'Load Fonts from this Mac', act: A.fonts }] },
@@ -125,11 +127,11 @@ function onKey(e) {
 
 window.addEventListener('DOMContentLoaded', () => {
   const glok = L.GL.init();
-  L.initView(); L.buildMenus(MENUS); L.buildToolbar(); L.buildOptbar(); L.buildPanels(); L.initTools(); L.initIO();
+  L.initView(); L.buildMenus(MENUS); L.buildToolbar(); L.buildOptbar(); L.buildPanels(); L.initTools(); L.initIO(); L.initLibrary();
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', e => { if (e.code === 'Space') { L.space = false; L.setCursor(); L.drawOverlay(); } });
   const ta = L.$('#textbox textarea'); ta.addEventListener('input', () => L.textInput()); L.$('#tb-ok').addEventListener('click', () => L.commitText()); L.$('#tb-cancel').addEventListener('click', () => L.cancelText());
-  L.$('#w-open').addEventListener('click', A.open); L.$('#w-new').addEventListener('click', A.newDoc); L.$('#w-help').addEventListener('click', A.help);
+  L.$('#w-open').addEventListener('click', A.open); L.$('#w-lib').addEventListener('click', A.library); L.$('#w-new').addEventListener('click', A.newDoc); L.$('#w-help').addEventListener('click', A.help);
   for (const [id, fn] of [['lb-new', () => L.layerNew()], ['lb-adj', e => L.contextMenu(e, ADJ.map(id2 => id2 === '-' ? '-' : { label: FX[id2].name, act: () => L.addAdjust(id2) }))], ['lb-mask', () => L.maskAdd(L.doc && L.doc.sel ? 'sel' : 'show')], ['lb-fx', A.layerStyle], ['lb-dup', () => L.layerDup()], ['lb-del', () => L.layerDel()]]) L.$('#' + id).addEventListener('click', fn);
   L.setTool('move'); L.emit('docs'); L.emit('color');
   if (!glok) L.toast('WebGL2 is not available — filters, adjustments and RAW developing will not work.', 10000);

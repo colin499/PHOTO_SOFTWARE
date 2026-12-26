@@ -27,7 +27,7 @@ L.decodeRaw = async bytes => {
 const metaLine = m => { if (!m) return ''; const p = []; const cam = [m.camera_make, m.camera_model].filter(Boolean).join(' '); if (cam) p.push(cam);
   if (m.focal_len) p.push(Math.round(m.focal_len) + ' mm'); if (m.aperture) p.push('f/' + (+m.aperture).toFixed(1).replace(/\.0$/, '')); if (m.shutter) p.push(m.shutter >= 1 ? m.shutter.toFixed(1) + ' s' : '1/' + Math.round(1 / m.shutter) + ' s'); if (m.iso_speed) p.push('ISO ' + Math.round(m.iso_speed)); return p.join(' · '); };
 /* fallback: largest JPEG preview embedded in the RAW file */
-const embeddedJpeg = async bytes => { const offs = []; for (let i = 0; i < bytes.length - 3 && offs.length < 16; i++) if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) offs.push(i);
+const embeddedJpeg = L.embeddedJpeg = async bytes => { const offs = []; for (let i = 0; i < bytes.length - 3 && offs.length < 16; i++) if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) offs.push(i);
   let best = null; for (const o of offs) { try { const bm = await createImageBitmap(new Blob([bytes.subarray(o)], { type: 'image/jpeg' })); if (!best || bm.width * bm.height > best.width * best.height) best = bm; } catch (e) { /* not a full jpeg */ } } return best; };
 const openRaw = async file => {
   const bytes = new Uint8Array(await file.arrayBuffer()); let r = null, err = null;
@@ -121,7 +121,10 @@ L.initIO = () => {
   const drop = L.$('#drop');
   window.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); drop.hidden = false; } });
   window.addEventListener('dragleave', e => { if (!e.relatedTarget) drop.hidden = true; });
-  window.addEventListener('drop', e => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); drop.hidden = true; L.openFiles([...e.dataTransfer.files], e.shiftKey); });
+  window.addEventListener('drop', e => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); drop.hidden = true;
+    const files = [...e.dataTransfer.files], entries = [...e.dataTransfer.items].map(i => i.kind === 'file' && i.webkitGetAsEntry ? i.webkitGetAsEntry() : null), di = entries.findIndex(en => en && en.isDirectory);
+    if (di >= 0) return L.libraryDrop(entries[di], files[di]);   // a folder: browse it in the Library
+    L.closeLibrary(); L.openFiles(files, e.shiftKey); });
   window.addEventListener('paste', async e => { if (e.target.matches && e.target.matches('input,textarea')) return; if (L.modal) return; e.preventDefault();
     if (L.clip && L.clip.own) return L.paste();
     const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/')); if (!it) return L.paste();

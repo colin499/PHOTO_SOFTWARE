@@ -20,6 +20,7 @@ Then drag `Sol.app` into Applications. `npm start` runs it without building.
 ## What it does
 
 - **RAW developing** via LibRaw 0.22 (Fujifilm RAF incl. X-Trans, Canon, Nikon, Sony, DNG and more): exposure, white balance, highlights/shadows, tone curve, HSL mixer, colour grading, sharpening, noise reduction, lens and grain — processed from 16-bit data and re-editable later.
+- **Library**: plug in your camera’s SD card and its photos appear on their own; or drag in (or choose) a folder of photos. Scroll the thumbnails, press Space for a big preview, double-click to edit. A RAW and its JPEG twin share one tile. Photos are opened straight from where they are — nothing is copied or changed on the card.
 - **Layers** with blend modes, opacity, masks, adjustment layers, text, shapes and layer styles.
 - **Tools**: move, marquee, lasso, magic wand, quick selection, crop/straighten, eyedropper, spot healing, healing brush, clone stamp, brush, eraser, gradient, paint bucket, dodge/burn/sponge, blur/sharpen/smudge, text, shapes, free transform.
 - **Adjustments and filters** (GPU): levels, curves, hue/saturation, colour balance, black & white, blurs, sharpening, noise, distortions, vignette and more.
