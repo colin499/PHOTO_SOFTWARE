@@ -22,7 +22,7 @@ app.on('open-file', (e, p) => { e.preventDefault(); openPath(p); });
 function createWindow() {
   rendererReady = false;
   win = new BrowserWindow({
-    width: 1500, height: 950, minWidth: 980, minHeight: 620, backgroundColor: '#f6cfc6', title: 'Sol',
+    width: 1500, height: 950, minWidth: 980, minHeight: 620, backgroundColor: '#1b2a2b', title: 'Sol',
     titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 13, y: 10 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });

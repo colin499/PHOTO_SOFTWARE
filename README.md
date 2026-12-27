@@ -1,6 +1,6 @@
 # Sol
 
-A Photoshop-style photo editor with a camera RAW developer. A Mac app (Electron); photos never leave your computer. Styling follows colinlysik.com.
+A Photoshop-style photo editor with a camera RAW developer. A Mac app (Electron); photos never leave your computer. Dark theme: deep green-teal with navy and olive.
 
 ## Start
 

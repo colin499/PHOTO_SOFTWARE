@@ -132,14 +132,14 @@ let checker;
 function paint() {
   raf = 0; if (!vctx) return;
   const W = view.width, H = view.height, d = L.doc;
-  I(vctx); vctx.fillStyle = L.workColor || '#e5a89b'; vctx.fillRect(0, 0, W, H);
+  I(vctx); vctx.fillStyle = L.workColor || '#0d1620'; vctx.fillRect(0, 0, W, H);
   if (!d) { I(octx); octx.clearRect(0, 0, W, H); return; }
   const fast = performance.now() < fastUntil || !!L.stroke;
   const M = L.viewM();
   let acc;
   try { acc = L.renderDoc(d, pool, W, H, M, { fast }); } catch (e) { console.error(e); return; }
   if (!checker) { const p = L.mk(16, 16), x = L.cx(p); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); x.fillStyle = '#ccc'; x.fillRect(0, 0, 8, 8); x.fillRect(8, 8, 8, 8); checker = vctx.createPattern(p, 'repeat'); }
-  vctx.save(); vctx.setTransform(...M); { const o = 5 * dpr / (d.zoom * dpr), b = 2 / d.zoom; vctx.fillStyle = '#111'; if (!L.viewRot) vctx.fillRect(o - b, o - b, d.w + b * 2, d.h + b * 2); vctx.fillRect(-b, -b, d.w + b * 2, d.h + b * 2); }
+  vctx.save(); vctx.setTransform(...M); { const o = 5 * dpr / (d.zoom * dpr), b = 2 / d.zoom; vctx.fillStyle = '#05080b'; if (!L.viewRot) vctx.fillRect(o - b, o - b, d.w + b * 2, d.h + b * 2); vctx.fillRect(-b, -b, d.w + b * 2, d.h + b * 2); }
   vctx.beginPath(); vctx.rect(0, 0, d.w, d.h); I(vctx); vctx.clip(); vctx.fillStyle = checker; vctx.fillRect(0, 0, W, H); vctx.restore();
   vctx.drawImage(acc, 0, 0);
   if (d.zoom * dpr >= 12) { /* pixel grid */

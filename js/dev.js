@@ -163,7 +163,7 @@ L.openDevelop = (opt) => {
     const cv = el('canvas', { class: 'dv-canvas' }), wrap = el('div', { class: 'dv-view' }, cv), hc = el('canvas', { width: 256, height: 90, class: 'dv-hist' });
     const side = el('div', { class: 'dv-side' }), ctx = cv.getContext('2d'); let vw = 1, vh = 1, dpr = 1, q = 0, rows = [], histT = 0;
     const fit = () => { D.z = Math.min((vw - 40) / src.w, (vh - 40) / src.h); D.px = (vw - src.w * D.z) / 2; D.py = (vh - src.h * D.z) / 2; };
-    const draw = () => { q = 0; if (!D) return; const W = cv.width, H = cv.height; ctx.fillStyle = L.workColor || '#e5a89b'; ctx.fillRect(0, 0, W, H);
+    const draw = () => { q = 0; if (!D) return; const W = cv.width, H = cv.height; ctx.fillStyle = L.workColor || '#0d1620'; ctx.fillRect(0, 0, W, H);
       const x0 = Math.max(0, D.px), y0 = Math.max(0, D.py), x1 = Math.min(vw, D.px + src.w * D.z), y1 = Math.min(vh, D.py + src.h * D.z); if (x1 - x0 < 1 || y1 - y0 < 1) return;
       const ow = Math.round((x1 - x0) * dpr), oh = Math.round((y1 - y0) * dpr), zz = D.z;
       try { const c = renderRegion(T, src, D.before ? base : s, raw, (x0 - D.px) / zz, (y0 - D.py) / zz, (x1 - x0) / zz, (y1 - y0) / zz, ow, oh); ctx.drawImage(c, 0, c.height - oh, ow, oh, Math.round(x0 * dpr), Math.round(y0 * dpr), ow, oh); } catch (e) { console.error(e); return; }
